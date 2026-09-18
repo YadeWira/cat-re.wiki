@@ -16,23 +16,34 @@ strips the executable bit from release assets.
 
 ## Commands
 
-They mirror the original software: `compress`/`c`, `extract`/`x`, `list`/`l`, `info`/`i`,
-`test`/`t`.
+They mirror the original software: `compress`/`c`, `add`/`a`, `delete`/`d`, `extract`/`x`,
+`list`/`l`, `info`/`i`, `test`/`t`. The 2003 product could add to and delete from an archive
+through its explorer; `add` and `delete` are those operations.
 
 ```bash
 catre compress file.txt mydir/ -o out.qcf      # files and folders (native folder records)
 catre compress photo.png -o out.qcf -q 50      # images -> JPEG2000, quality 0-100
+catre add out.qcf notes.txt pics/              # add to (or replace in) an existing archive
+catre delete out.qcf notes.txt old/            # remove members; a folder takes its contents
 catre list out.qcf -v                          # sizes, ratio, codec, date
 catre extract out.qcf -o ./restored/           # folders restored; images decoded to PNG
+catre extract out.qcf -o ./just/ -m notes.txt  # only the members you name
 catre info out.qcf                             # container and codec details
 catre test out.qcf                             # decode every member and verify it
 ```
+
+`add` and `delete` rewrite the archive **from the stored streams**, never from decoded
+data — so a member in a codec only the original engine can decode (per-stream Office, LEAD
+images, structural PDF) survives the operation byte-for-byte. Empty folders survive a
+round-trip too: they exist in the format as folder records, and both sides of the tool
+now honour them.
 
 ## Flags
 
 | Flag | What it does |
 |---|---|
 | `-o, --output` | output archive (compress) or directory (extract) |
+| `-m, --members` | extract only these members; naming a folder takes its contents |
 | `-q, --quality N` | JPEG2000 **target PSNR** for images, 0–100 (q0 ≈ 26.7 dB … q100 ≈ 32.2 dB, calibrated against the original engine). Lossy; default 100 |
 | `--store` | no special codecs — store everything with lossless DEFLATE. Use it for PNGs and diagrams you need bit-exact |
 | `--no-image` | don't JPEG2000-encode images (still uses Office/DEFLATE) |
