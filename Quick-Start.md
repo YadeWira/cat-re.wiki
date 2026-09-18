@@ -32,6 +32,9 @@ catre info out.qcf                             # container and codec details
 catre test out.qcf                             # decode every member and verify it
 ```
 
+`list` shows folder records too, with a trailing `/` — an archive can hold empty folders, and
+they are restored on extract.
+
 `add` and `delete` rewrite the archive **from the stored streams**, never from decoded
 data — so a member in a codec only the original engine can decode (per-stream Office, LEAD
 images, structural PDF) survives the operation byte-for-byte. Empty folders survive a
@@ -81,11 +84,20 @@ python3 -m qcf_tool.catre list archive.qcf -v
 python3 -m qcf_tool.catre extract archive.qcf -o out/
 ```
 
+```bash
+python3 -m qcf_tool.catre compress dir/ -o out.qcf
+python3 -m qcf_tool.catre add out.qcf notes.txt
+python3 -m qcf_tool.catre delete out.qcf notes.txt
+```
+
 It parses every codec and decompresses the ones that need no image library — DEFLATE, Office
 whole-file, the lossless modes of Office per-stream and PDF — hands an image member back as a
-raw JPEG2000 codestream, and skips what only the original engine can decode. It **writes** only
-DEFLATE: the JPEG2000 and Office encoders are C-only. Useful when you want a dependency-free
-reader in Python.
+raw JPEG2000 codestream, and skips what only the original engine can decode. Since v1.9 it has
+`add` and `delete` too, with the same rule as the C tool: existing members are carried over by
+copying their stored stream, so a member it cannot decode survives byte-for-byte. It writes
+folders as real folder records (empty ones included). It **writes** only DEFLATE, though: the
+JPEG2000 and Office encoders are C-only. Useful when you want a dependency-free reader in
+Python.
 
 ## The older C library
 
